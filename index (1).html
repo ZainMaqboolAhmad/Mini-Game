@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Day 3 of 26 — Rumaisa ke liye ek chhota sa game</title>
+<style>
+:root{--bg:#f6ecdf;--card:#fffaf2;--ink:#3b2418;--soft:#7a5a45;--acc:#6b3f26;--line:#e2cfb8;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#241710;--card:#33211a;--ink:#f3e6d6;--soft:#c7a98f;--acc:#d9a679;--line:#4d3527;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#241710;--card:#33211a;--ink:#f3e6d6;--soft:#c7a98f;--acc:#d9a679;--line:#4d3527;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Georgia,"Times New Roman",serif}
+body{min-height:100vh;display:flex;justify-content:center;padding:20px 16px 40px}
+.wrap{width:100%;max-width:440px}
+.tag{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--soft);text-align:center}
+h1{font-size:27px;text-align:center;margin:6px 0 4px;color:var(--acc)}
+.sub{text-align:center;color:var(--soft);font-size:15px;margin-bottom:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;animation:up .4s ease}
+@keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.bar{height:5px;background:var(--line);border-radius:9px;margin-bottom:14px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc);transition:width .5s}
+.q{font-size:19px;line-height:1.5;margin:4px 0 14px}
+.opt{display:block;width:100%;text-align:left;font:inherit;font-size:16px;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:12px;padding:13px 14px;margin-bottom:9px;cursor:pointer;transition:.15s}
+.opt:active{background:var(--acc);color:var(--bg);border-color:var(--acc)}
+.opt.on{background:var(--acc);color:var(--bg);border-color:var(--acc)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.grid .opt{margin:0;text-align:center}
+.btn{font:inherit;background:var(--acc);color:var(--bg);border:0;border-radius:12px;padding:13px 18px;font-size:16px;cursor:pointer;width:100%;margin-top:10px}
+.btn[disabled]{opacity:.4}
+a.btn{display:block;text-align:center;text-decoration:none}
+.btn.alt{background:transparent;color:var(--acc);border:1px solid var(--acc)}
+.center{text-align:center}
+.load{font-size:17px;color:var(--soft);min-height:52px;display:flex;align-items:center;justify-content:center;text-align:center}
+.chip{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:5px 11px;margin:3px 2px;font-size:13px;color:var(--soft)}
+.type{font-size:23px;color:var(--acc);margin:8px 0 6px}
+.quote{border-left:3px solid var(--acc);padding:4px 0 4px 14px;margin:16px 0;font-size:18px;line-height:1.55;font-style:italic}
+.echo{font-size:15px;color:var(--soft);line-height:1.55;margin:10px 0}
+textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;min-height:90px;resize:none}
+pre{white-space:pre-wrap;font:13px/1.5 Georgia,serif;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;display:none;margin-top:10px}
+.foot{font-size:13px;color:var(--soft);text-align:center;margin-top:14px;line-height:1.5}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="tag">Day 3 of 26 — December 3</div>
+  <h1>Rumaisa ke liye ek chhota sa game 🤎</h1>
+  <div class="sub">Aaj message nahi, game hai. Jo pehle dil kahe, wohi chuno.</div>
+  <div id="app"></div>
+</div>
+<script>
+// trait: C caring, F fun, Q quiet/deep, D dreamy/driven, null = just for fun
+var Q=[
+{q:"Subah uthte hi sabse pehle tum kya karti ho?",o:[["Phone uthake dekhti hoon kya ho raha hai 📱","F","Phone dekhna"],["Alarm band karke 5 min aur sona 😴","Q","5 min aur sona"],["Ghar walon se baat karti hoon","C","Ghar walon se baat"],["Din ka plan sochti hoon","D","Din ka plan"]]},
+{q:"University ka pehla din kaisa tha?",o:[["Excited tha, naye log, naya mahaul 🎒","F","Excited"],["Thora nervous, par theek","Q","Thora nervous"],["Bas koi apna dhoondh rahi thi","C","Apna dhoondhna"],["Sab kuch dekh rahi thi, observe kar rahi thi 👀","D","Observe karna"]]},
+{pick:3,q:"Aaj ke din ke liye apne saath 3 cheezein chuno:",o:[["📱 Phone","F"],["🎧 Earphones","Q"],["🍫 Chocolate","C"],["📓 Notebook","D"],["🧴 Body mist","C"],["🎀 Hair clip","F"],["💧 Water bottle","Q"],["🕶️ Sunglasses","D"]]},
+{q:"Dost se halka sa jhagda ho jaye to?",o:[["Main hi mana leti hoon","C","Main mana leti hoon"],["Mazaak mein baat khatam kar deti hoon 😅","F","Mazaak mein khatam"],["Thori der chup rehti hoon, phir baat","Q","Thori chup, phir baat"],["Seedhi baat karke clear kar leti hoon","D","Seedhi baat"]]},
+{q:"Mood off ho to sabse zyada kya help karta hai?",o:[["Fast food 🍟","F","Fast food"],["Music aur akela time 🎧","Q","Music"],["Kisi apne se baat","C","Kisi apne se baat"],["Sone ya kuch naya karne ka mann","D","Kuch naya karna"]]},
+{q:"Tumhe sabse zyada khushi kab hoti hai?",o:[["Dosto ke saath khoob hanste hue","F","Dosto ke saath hansna"],["Kisi ke chehre pe muskaan laa ke","C","Kisi ko khush karke"],["Jab apne hisaab se kuch kar loon","D","Kuch achieve karke"],["Jab sab shaant ho aur sukoon ho","Q","Sukoon"]]},
+{q:"Jab tum achanak khamosh ho jaati ho, aksar iska matlab?",o:[["Thak gayi hoon","Q","Thak gayi hoon"],["Koi mazaak soch rahi hoon 😏","F","Mazaak soch rahi hoon"],["Kisi ki fikar ho rahi hai","C","Kisi ki fikar"],["Dimaag mein kuch chal raha hai","D","Dimaag mein kuch chal raha"]]},
+{q:"Log tumhe aksar kaisa samajhte hain?",o:[["Hamesha khush aur funny","F","Khush aur funny"],["Bohot caring","C","Caring"],["Shaant aur samajhdar","Q","Shaant aur samajhdar"],["Strong aur confident","D","Strong aur confident"]]},
+{w:1.5,q:"Aur andar se tum kaisi ho, jo log kam dekhte hain?",o:[["Thori zyada sensitive","C","Thori sensitive"],["Kabhi kabhi thak jaati hoon","Q","Kabhi kabhi thak jaati hoon"],["Zyada sochti hoon","D","Zyada sochti hoon"],["Andar se bhi utni hi happy 😄","F","Andar se bhi happy"]]},
+{w:1.5,q:"Aane wale saal ki ek wish chuno:",o:[["Zyada hansi, kam tension","F","Zyada hansi"],["Sukoon aur apni jagah","Q","Sukoon"],["Mere apne hamesha khush rahein","C","Apne khush rahein"],["Apni pehchaan, kuch bada karna","D","Apni pehchaan"]]}
+];
+var R={
+C:{t:"Soft Heart Wali 🤎",d:"Game ke hisaab se tum un logon mein se ho jo bina dikhaye sabka khayal rakh leti hain.",q:"Jo sab ka khayal rakhte hain, unka khayal rakhne wala bhi koi hona chahiye. Umeed hai aane wala saal tumhe wohi sab de, jo tum doosron ko bina bole de deti ho."},
+F:{t:"Hansi Wali Rumaisa 😌",d:"Game ke hisaab se tum mehfil ki jaan ho, aur teasing ke peeche bhi pyaar chhupa hota hai.",q:"Hansi tumhari pehchaan hai, par jo hansi ke peeche sab kuch sambhal leti hai, woh bhi utni hi khoobsurat hai. Hamesha waise hi hansti raho, bas kabhi kabhi apne liye bhi ruk jaana."},
+Q:{t:"Khamoshi Mein Bhi Bohot Kuch 🌧️",d:"Game ke hisaab se tum bolti kam ho, par expressions se bohot kuch keh deti ho.",q:"Kuch log lafzon se nahi, apni maujoodgi se baat karte hain. Tumhari khamoshi bhi bohot kuch keh jaati hai, aur jo sunna jaante hain, woh sun lete hain."},
+D:{t:"Chhupi Hui Star ✨",d:"Game ke hisaab se tum andar se kuch bada sochti ho, aur dheere dheere wahan pohnch rahi ho.",q:"Tum abhi apni kahani ke shuruaati safhon par ho. Jo khwab tum dheere se sochti ho, ek din woh zor se sach honge."}
+};
+var i=0,A=[],picked=[],note="",app=document.getElementById("app");
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function bar(){return '<div class="bar"><i style="width:'+(i/(Q.length+1)*100)+'%"></i></div>'}
+function intro(){app.innerHTML='<div class="card center"><p class="q">Hi Rumaisa 🤎<br>Chhote chhote 10 sawal hain, bas maze ke liye. Jo pehle dil kahe, wohi chuno. Koi sahi ya galat nahi hai.</p><button class="btn" onclick="show()">Chalo shuru karein</button></div>'}
+function show(){
+  var d=Q[i],h='<div class="card">'+bar()+'<p class="tag" style="text-align:left">Sawal '+(i+1)+' / '+Q.length+'</p><p class="q">'+d.q+'</p>';
+  if(d.pick){
+    picked=[];h+='<div class="grid">';
+    d.o.forEach(function(o,k){h+='<button class="opt" id="p'+k+'" onclick="tog('+k+')">'+o[0]+'</button>'});
+    h+='</div><p class="echo center" id="pc">0 / 3 chune</p><button class="btn" id="pn" disabled onclick="done3()">Aage</button>';
+  }else{
+    d.o.forEach(function(o,k){h+='<button class="opt" onclick="pick('+k+')">'+o[0]+'</button>'});
+  }
+  if(i>0)h+='<button class="btn alt" onclick="back()">← Peeche</button>';
+  app.innerHTML=h+'</div>';
+}
+function back(){if(i>0){i--;A.pop();show()}}
+function tog(k){
+  var at=picked.indexOf(k),el=document.getElementById("p"+k);
+  if(at>-1){picked.splice(at,1);el.classList.remove("on")}
+  else if(picked.length<3){picked.push(k);el.classList.add("on")}
+  document.getElementById("pc").textContent=picked.length+" / 3 chune";
+  document.getElementById("pn").disabled=picked.length!==3;
+}
+function done3(){
+  var d=Q[i];
+  A.push({q:d.q,t:picked.map(function(k){return d.o[k][1]}),w:.5,l:picked.map(function(k){return d.o[k][0]}).join(", "),s:picked.map(function(k){return d.o[k][0]}).join(" ")});
+  next();
+}
+function pick(k){
+  var o=Q[i].o[k];
+  A.push({q:Q[i].q,t:[o[1]],w:Q[i].w||1,l:o[0],s:o[2]});
+  next();
+}
+function next(){i++;if(i<Q.length)show();else last()}
+function last(){
+  app.innerHTML='<div class="card">'+bar()+'<p class="q">Aakhri cheez, aur ye optional hai 🤎<br>Agar tum ek saal baad wali apni self ko ek line likhti, to kya likhti?</p><textarea id="nt" maxlength="160" placeholder="Jo dil kahe... ya skip kar do"></textarea><button class="btn" onclick="fin(1)">Bhej do</button><button class="btn alt" onclick="fin(0)">Skip</button><button class="btn alt" onclick="back()">← Peeche</button></div>';
+}
+function fin(k){note=k?document.getElementById("nt").value.trim():"";loading()}
+function loading(){
+  var L=["Chocolate brown wali pen nikal raha hoon 🤎","Ek chhoti si line likh raha hoon tumhare liye ✍️","Bas ek second..."],n=0;
+  app.innerHTML='<div class="card center"><div class="bar"><i id="pb" style="width:0"></i></div><div class="load" id="ld">'+L[0]+'</div></div>';
+  var t=setInterval(function(){n++;if(n>=L.length){clearInterval(t);result();return}
+    document.getElementById("ld").textContent=L[n];document.getElementById("pb").style.width=(n/(L.length-1)*100)+"%"},1000);
+}
+function result(){
+  var s={C:0,F:0,Q:0,D:0},top="C";
+  A.forEach(function(a){a.t.forEach(function(x){if(s[x]!==undefined)s[x]+=a.w})});
+  ["C","F","Q","D"].forEach(function(x){if(s[x]>s[top])top=x});
+  var r=R[top],items=A[2].l.split(", ");
+  window.SUM="Day 3 game ke mere jawab 🤎\n"+A.map(function(a,k){return (k+1)+". "+a.l}).join("\n")+"\nEk saal baad wali self ke liye: "+(note||"(skip)")+"\nResult: "+r.t;
+  var WA="https://wa.me/923427108262?text="+encodeURIComponent(window.SUM);
+  var h='<div class="card"><div class="tag">Game khatam 🎉</div><div class="type center">'+r.t+'</div><p class="echo center">'+r.d+'</p>'
+  +'<div class="center">'+items.map(function(x){return '<span class="chip">'+esc(x)+'</span>'}).join("")+'</div>'
+  +'<p class="echo center">Tumne apni wish chuni: <b>'+esc(A[9].s)+'</b><br>Aur andar se tum: <b>'+esc(A[8].s)+'</b></p>'
+  +'<div class="quote">'+r.q+'</div>';
+  if(note)h+='<p class="echo center">Aur tumne apne liye likha:<br><b>“'+esc(note)+'”</b></p>';
+  h+='<a class="btn" href="'+WA+'" target="_blank" rel="noopener">Mere jawab bhej do 💌</a><button class="btn alt" onclick="cp()">Ya copy karo 📋</button><button class="btn alt" onclick="location.reload()">Dobara khelo</button><pre id="sm"></pre><div class="foot">Day 3 of 26 — December 3 🤎<br>Screenshot lo aur bata do, maza aaya? 😌</div></div>';
+  app.innerHTML=h;
+}
+function cp(){
+  var p=document.getElementById("sm");p.textContent=window.SUM;p.style.display="block";
+  try{navigator.clipboard.writeText(window.SUM)}catch(e){}
+}
+intro();
+</script>
+</body>
+</html>
